@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Où construire un data center</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="gl" aria-label="Globe des data centers du monde, à faire tourner à la souris"></canvas>
+<div class="shade"></div>
+<div id="labels"></div>
+<div id="tip" hidden></div>
+
+<!-- 1 · Titre -->
+<section class="scene" data-id="titre" aria-label="Titre">
+  <h1>Où construire un data center&nbsp;?</h1>
+  <p class="lede" style="margin-top:.8em">Chaque lumière sur ce globe est un data center&nbsp;: <b data-k="total">8 668</b> sites recensés dans le monde. Ils ne sont pas répartis au hasard, et pas forcément aux meilleurs endroits.</p>
+  <p class="lede sm" style="color:var(--mute)">Analyse multicritère&nbsp;: carbone, eau, sol, coût, stratégie.</p>
+  <p class="hint">Molette ou <kbd>→</kbd> pour avancer &nbsp;·&nbsp; glisser pour tourner la Terre &nbsp;·&nbsp; <kbd>M</kbd> carte plate &nbsp;·&nbsp; <kbd>E</kbd> planète en plein écran</p>
+</section>
+
+<!-- 2 · Concentration -->
+<section class="scene" data-id="concentration" aria-label="Concentration">
+  <h2><span data-k="usPct">31</span>&nbsp;% des data centers recensés sont aux États-Unis</h2>
+  <div class="bars" id="topBars"></div>
+  <div class="facts">
+    <div><b>45&nbsp;%</b><span>de l’électricité mondiale des data centers est consommée aux États-Unis (Chine 25&nbsp;%, Europe 15&nbsp;%)</span><cite>AIE, Energy and AI, 2025</cite></div>
+    <div><b>≈ 5&nbsp;400</b><span>sites US selon les annuaires commerciaux, soit près d’un sur deux dans le monde</span><cite>Cloudscene, 2024</cite></div>
+  </div>
+</section>
+
+<!-- 3 · Pourquoi les États-Unis -->
+<section class="scene" data-id="etats-unis" aria-label="Pourquoi les États-Unis">
+  <h2>Arrivés les premiers, restés grâce à l’effet réseau</h2>
+  <ol class="timeline">
+    <li><b>1969</b><span>ARPANET, l’ancêtre d’Internet, est financé par la défense américaine.</span></li>
+    <li><b>1992</b><span>MAE-East, l’un des premiers points d’échange d’Internet, ouvre en Virginie du Nord.</span></li>
+    <li><b>1996</b><span>AOL, premier fournisseur d’accès au monde, installe son siège à Dulles, juste à côté.</span></li>
+    <li><b>2006</b><span>Amazon Web Services ouvre sa toute première région cloud… en Virginie.</span></li>
+  </ol>
+  <div class="facts">
+    <div><b data-k="nAsh">…</b><span>sites recensés à moins de 30&nbsp;km d’Ashburn, la «&nbsp;Data Center Alley&nbsp;»</span></div>
+    <div><b>≈ 26&nbsp;%</b><span>de l’électricité de la Virginie part dans ses data centers</span><cite>EPRI, 2024</cite></div>
+  </div>
+  <p class="note">Les data centers attirent les data centers&nbsp;: câbles, clients et interconnexions sont déjà là. Ajoutez une électricité bon marché, des exonérations fiscales et le plus gros marché du monde. <b>Premier arrivé ne veut pas dire meilleur endroit.</b></p>
+</section>
+
+<!-- 4 · Critères -->
+<section class="scene" data-id="criteres" aria-label="Critères">
+  <h2>Comment juger un emplacement&nbsp;?</h2>
+  <div class="formulas">
+    <div><span>Énergie totale</span> = énergie IT × <b>PUE</b></div>
+    <div><span>Carbone</span> = énergie totale × <b>facteur d’émission</b></div>
+    <div><span>Eau</span> = énergie IT × <b>WUE</b></div>
+  </div>
+  <dl class="defs">
+    <div><dt>PUE</dt><dd>énergie totale ÷ énergie IT. 1,0 serait parfait&nbsp;; un climat froid le fait baisser.</dd></div>
+    <div><dt>WUE</dt><dd>litres d’eau par kWh IT, surtout pour refroidir.</dd></div>
+    <div><dt>Facteur d’émission</dt><dd>grammes de CO<sub>2</sub>e par kWh du mix électrique local.</dd></div>
+  </dl>
+  <div class="crit">
+    <div style="--c:var(--cool)"><h3>Environnement</h3><p>Carbone · eau (WUE et stress hydrique) · sol (artificialisation)</p></div>
+    <div style="--c:#ffd166"><h3>Économie</h3><p>Prix de l’électricité · foncier · fiscalité</p></div>
+    <div style="--c:#b48cff"><h3>Stratégie</h3><p>Latence et câbles · capacité du réseau électrique · souveraineté des données</p></div>
+  </div>
+</section>
+
+<!-- 5 · Comparaison -->
+<section class="scene" data-id="comparaison" aria-label="Comparaison de pays">
+  <h2>Même cluster d’IA, 7 pays&nbsp;: <span class="hot" data-k="ratio">×23</span> d’écart de CO<sub>2</sub></h2>
+  <p class="lede sm">Cas d’étude&nbsp;: 1&nbsp;MW de serveurs GPU (≈&nbsp;800&nbsp;H100) allumés 24&nbsp;h/24 pendant un an, soit <b>8&nbsp;760&nbsp;MWh</b> d’électricité IT.</p>
+  <div class="tabs" id="cmpTabs" role="group" aria-label="Indicateur">
+    <button data-m="co2" aria-pressed="true">Carbone</button>
+    <button data-m="eau" aria-pressed="false">Eau</button>
+    <button data-m="cout" aria-pressed="false">Coût de l’électricité</button>
+    <button data-m="ener" aria-pressed="false">Énergie</button>
+  </div>
+  <div class="bars cmp" id="cmpBars"></div>
+  <p class="fine" id="cmpNote"></p>
+</section>
+
+<!-- 6 · Saturation -->
+<section class="scene" data-id="saturation" aria-label="Saturation">
+  <h2>Trop de data centers au même endroit&nbsp;: le réseau sature</h2>
+  <div class="cards">
+    <article><h3>Irlande</h3><p>Les data centers consomment <b>22&nbsp;%</b> de l’électricité du pays (2024). Plus de nouveau raccordement à Dublin avant 2028.</p><cite>CSO · EirGrid</cite></article>
+    <article><h3>Virginie</h3><p>En 2022, l’électricien Dominion <b>gèle les raccordements</b> dans l’est du comté de Loudoun&nbsp;: plus assez de lignes.</p><cite>Dominion Energy</cite></article>
+    <article><h3>Singapour</h3><p><b>Moratoire 2019-2022</b>&nbsp;: ni terrain, ni eau, ni électricité en trop. Reprise au compte-gouttes, sous conditions d’efficacité.</p><cite>IMDA</cite></article>
+    <article><h3>Amsterdam</h3><p><b>Moratoire en 2019</b>, puis zones dédiées et plafonds de puissance.</p><cite>Ville d’Amsterdam</cite></article>
+  </div>
+  <p class="note" style="border-color:var(--cool)">À l’inverse, la Chine planifie&nbsp;: le programme «&nbsp;East Data, West Computing&nbsp;» (2022) déplace le calcul vers l’ouest du pays, où l’énergie renouvelable et le foncier abondent.</p>
+</section>
+
+<!-- 7 · Score multicritère -->
+<section class="scene" data-id="score" aria-label="Score multicritère">
+  <h2 id="scoreTitle">Pour entraîner un modèle, la Norvège l’emporte</h2>
+  <div class="presets" id="presets" role="group" aria-label="Usage">
+    <button data-p="train" aria-pressed="true">Entraîner un modèle</button>
+    <button data-p="infer" aria-pressed="false">Servir des utilisateurs européens</button>
+    <button data-p="equal" aria-pressed="false">Tout à égalité</button>
+  </div>
+  <div class="weights" id="weights"></div>
+  <div class="bars score" id="scoreBars"></div>
+  <details><summary>Notes par critère (1 = défavorable, 5 = favorable)</summary><div class="scroll"><table id="scoreTable"></table></div></details>
+</section>
+
+<!-- 8 · Conclusion -->
+<section class="scene" data-id="conclusion" aria-label="Conclusion">
+  <h2>Alors, où construire&nbsp;?</h2>
+  <div class="answers">
+    <article><h3>Pour entraîner l’IA&nbsp;: le nord de l’Europe</h3><p>Norvège, Suède, Finlande, Islande&nbsp;: électricité entre 20 et 60&nbsp;g CO<sub>2</sub>e/kWh et bon marché, froid gratuit (PUE ≈ 1,1), eau abondante, chaleur revendue aux réseaux de chauffage urbain.</p></article>
+    <article><h3>Pour servir les Européens&nbsp;: la France</h3><p>Nucléaire et hydraulique (≈ 40&nbsp;g), hub de câbles sous-marins à Marseille, données sous droit européen. Points de vigilance&nbsp;: prix, foncier (ZAN), eau l’été.</p></article>
+    <article style="--c:var(--hot)"><h3>Et les États-Unis&nbsp;?</h3><p>Numéro 1 par l’histoire et l’effet réseau, pas parce que c’est l’endroit le plus sobre.</p></article>
+  </div>
+  <p class="punch">Même code, mêmes GPU&nbsp;: le choix du lieu divise l’empreinte carbone par <b data-k="ratio2">23</b>.</p>
+</section>
+
+<!-- 9 · Le pari de Musk -->
+<figure class="musk" aria-hidden="true"><img src="img/musk.jpg" alt=""><figcaption>Elon Musk, 2022 · photo U.S. Air Force / Trevor Cokley (domaine public)</figcaption></figure>
+<section class="scene" data-id="orbite" aria-label="Le projet de Musk">
+  <img class="musk-sm" src="img/musk.jpg" alt="Elon Musk">
+  <h2>Et si on quittait la Terre&nbsp;? Le pari d’Elon Musk</h2>
+  <p class="lede sm">Plutôt que de choisir le meilleur pays, SpaceX, qui a absorbé xAI en février 2026, veut mettre le calcul de l’IA en orbite&nbsp;: des satellites alimentés au solaire qui servent de data centers.</p>
+  <div class="facts">
+    <div><b id="satCount">1&nbsp;000&nbsp;000</b><span>satellites autorisés par la FCC le 25&nbsp;novembre 2026 (projet «&nbsp;Starmind&nbsp;»)</span></div>
+    <div><b class="cool">≈ 175&nbsp;GW</b><span>de puissance de calcul (175&nbsp;kW par satellite), près de 4 fois celle de tous les data centers actuels</span></div>
+  </div>
+  <ol class="timeline">
+    <li><b>2026</b><span>Fin janvier, demande à la FCC&nbsp;; 25 novembre, feu vert, une première mondiale.</span></li>
+    <li><b>2027</b><span>Premiers lancements prévus, à bord de Starship.</span></li>
+    <li><b>2040</b><span>Constellation complète exigée, entre 500 et 1&nbsp;000&nbsp;km d’altitude (10&nbsp;% dès 2035).</span></li>
+  </ol>
+  <p class="legend"><span><i style="--c:#ffd694"></i>orbite aube-crépuscule, toujours au soleil</span><span><i style="--c:#9fe0ff"></i>orbite à 30°, passe dans l’ombre</span></p>
+</section>
+
+<!-- 10 · Ce qui change en orbite -->
+<section class="scene" data-id="bilan-orbite" aria-label="Ce qui change en orbite">
+  <h2>En orbite, les facteurs changent de place</h2>
+  <div class="vs">
+    <div class="vh"><span></span><span>Sur Terre</span><span>En orbite</span></div>
+    <div class="vr"><b>Carbone à l’usage</b><span>30 à 560&nbsp;g CO<sub>2</sub>e/kWh selon le pays</span><span class="good">≈ 0&nbsp;: soleil 24&nbsp;h/24 sur l’orbite aube-crépuscule</span></div>
+    <div class="vr"><b>Eau (WUE)</b><span>0,1 à 1,1&nbsp;L/kWh</span><span class="good">0 sur place</span></div>
+    <div class="vr"><b>PUE</b><span>1,1 à 1,6 (clim, ventilation)</span><span class="mid">pas d’air&nbsp;: la chaleur part par rayonnement, ≈ 200&nbsp;m² de radiateurs par satellite au minimum</span></div>
+    <div class="vr"><b>Sol</b><span>foncier, raccordement, ZAN</span><span class="bad">plus de terrain, mais l’orbite sature&nbsp;: risque de collisions en chaîne</span></div>
+    <div class="vr"><b>Lancements</b><span class="na">rien</span><span class="bad">≈ 1 million de tonnes à monter, soit ≈ 10&nbsp;000 Starship</span></div>
+    <div class="vr"><b>Fin de vie</b><span>démontage, recyclage</span><span class="bad">désintégration dans la haute atmosphère, effets encore mal connus</span></div>
+    <div class="vr"><b>Souveraineté</b><span>droit du pays d’accueil</span><span class="bad">satellites immatriculés aux États-Unis&nbsp;: droit américain</span></div>
+  </div>
+  <p class="note">On ne compte plus le mix électrique, l’eau ni le foncier. Il faut ajouter la fabrication, les lancements, les débris, la rentrée atmosphérique et le ciel nocturne des astronomes. <b>L’impact ne disparaît pas, il change de place.</b></p>
+  <details class="sources"><summary>Sources et méthode</summary>
+    <ul>
+      <li>Data centers&nbsp;: PeeringDB et contributeurs OpenStreetMap (ODbL), fusionnés et dédoublonnés (<span data-k="built"></span>). Aucun recensement public n’est exhaustif.</li>
+      <li>AIE, <i>Energy and AI</i>, 2025 (parts de consommation par région).</li>
+      <li>Ember et Electricity Maps, intensité carbone 2024 en analyse de cycle de vie.</li>
+      <li>EPRI, <i>Powering Intelligence</i>, 2024 · CSO Irlande, 2025 · Cloudscene, 2024.</li>
+      <li>Uptime Institute, enquête 2024 (PUE moyen mondial ≈ 1,56).</li>
+      <li>PUE, WUE et prix de l’électricité par pays&nbsp;: ordres de grandeur retenus comme hypothèses de calcul.</li>
+      <li>SpaceX, demande à la FCC (janvier 2026)&nbsp;; FCC, autorisation «&nbsp;Starmind&nbsp;» du 25/11/2026 (Via Satellite, Light Reading)&nbsp;; fusion SpaceX–xAI (Bloomberg, février 2026).</li>
+      <li>Radiateurs&nbsp;: loi de Stefan-Boltzmann, 175&nbsp;kW, émissivité 0,9, 300&nbsp;K, deux faces. Starship&nbsp;: ≈ 100&nbsp;t par vol. Répartition des orbites sur le globe&nbsp;: illustrative.</li>
+      <li>Photo&nbsp;: U.S. Air Force / Trevor Cokley, 2022, domaine public (Wikimedia Commons).</li>
+    </ul>
+  </details>
+</section>
+
+<aside class="explore" id="explore" aria-label="Filtres de la planète">
+  <div class="exhead"><h3>Explorer la planète</h3><button id="exClose">Revenir <kbd>Échap</kbd></button></div>
+  <label class="fl" for="fZones">Colorier les pays</label>
+  <select id="fZones">
+    <option value="none">Aucune couleur</option>
+    <option value="count">Nombre de data centers</option>
+    <option value="density">Densité (sites par 100 000 km²)</option>
+    <option value="carbon">Carbone de l’électricité</option>
+    <option value="seven">Les 7 pays de l’étude</option>
+  </select>
+  <div class="lg" id="fLegend"></div>
+  <label class="fl" for="fSource">Points affichés</label>
+  <select id="fSource">
+    <option value="all">Tous les data centers</option>
+    <option value="0">PeeringDB seulement</option>
+    <option value="1">OpenStreetMap seulement</option>
+    <option value="none">Aucun point</option>
+  </select>
+  <span class="fl">Couleur des points</span>
+  <div class="chips" id="fColor" role="group" aria-label="Couleur des points">
+    <button data-c="#ff7a52" aria-pressed="true">Corail</button>
+    <button data-c="#6fd0ff" aria-pressed="false">Glacier</button>
+    <button data-c="#ffffff" aria-pressed="false">Blanc</button>
+    <button data-c="source" aria-pressed="false">Par source</button>
+    <button data-c="carbon" aria-pressed="false">Carbone du pays</button>
+  </div>
+  <label class="fl" for="fSize">Taille des points</label>
+  <input type="range" id="fSize" min="0.4" max="3" step="0.1" value="1" style="--c:var(--ink)">
+  <label class="fl" for="fCountry">Aller à un pays</label>
+  <select id="fCountry"><option value="">Monde entier</option></select>
+  <label class="tg"><input type="checkbox" id="fLabels"> Étiquettes des 10 premiers pays</label>
+  <label class="tg"><input type="checkbox" id="fSpin"> Rotation automatique</label>
+  <p class="fine">Glisser pour tourner · molette pour zoomer · <kbd>M</kbd> carte plate · flèches pour se déplacer</p>
+</aside>
+<nav class="dots" id="dots" aria-label="Diapositives"></nav>
+<div class="ctl">
+  <div class="seg" role="group" aria-label="Vue">
+    <button id="vGlobe" aria-pressed="true">Globe</button>
+    <button id="vFlat" aria-pressed="false">Carte plate</button>
+  </div>
+  <button id="zIn" aria-label="Zoomer">+</button>
+  <button id="zOut" aria-label="Dézoomer">−</button>
+  <button id="exBtn" class="exbtn" title="Planète en plein écran, avec filtres (E)">Explorer</button>
+  <button id="fs" aria-label="Plein écran" title="Plein écran (F)">⛶</button>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script src="lib/world.js"></script>
+<script src="lib/data.js"></script>
+<script src="js/space.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
