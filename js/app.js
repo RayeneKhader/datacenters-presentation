@@ -230,10 +230,7 @@
   let acc = 0, lock = 0, lastWheel = 0;
   const canScroll = (el, dy) => el && el.scrollHeight > el.clientHeight + 2 && (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 2 : el.scrollTop > 0);
   addEventListener('wheel', e => {
-    if (e.ctrlKey || exploring) {
-      if (exploring && e.target.closest && e.target.closest('.explore')) return;
-      e.preventDefault(); Globe.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12); return;
-    }
+    if (e.ctrlKey) { e.preventDefault(); Globe.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12); return; }
     if (canScroll(e.target.closest && e.target.closest('.scene'), e.deltaY)) return;
     e.preventDefault();
     const now = performance.now();
@@ -248,19 +245,6 @@
     if (typing && /Arrow/.test(e.key)) return;
     if ((e.key === ' ' || e.key === 'Enter') && t.matches && t.matches('button, summary, input')) return;
     const k = e.key;
-    if (exploring) {
-      if (k === 'Escape' || k === 'e' || k === 'E') setExplore(false);
-      else if (k === 'ArrowLeft') Globe.nudge(-12, 0);
-      else if (k === 'ArrowRight') Globe.nudge(12, 0);
-      else if (k === 'ArrowUp') { e.preventDefault(); Globe.nudge(0, 8); }
-      else if (k === 'ArrowDown') { e.preventDefault(); Globe.nudge(0, -8); }
-      else if (k === 'm' || k === 'M') Globe.toggleMorph();
-      else if (k === 'f' || k === 'F') fullscreen();
-      else if (k === '+' || k === '=') Globe.zoomBy(1.4);
-      else if (k === '-' || k === '_') Globe.zoomBy(1 / 1.4);
-      return;
-    }
-    if (k === 'e' || k === 'E') { setExplore(true); return; }
     if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(k)) { e.preventDefault(); next(); }
     else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); prev(); }
     else if (k === 'Home') go(0);
@@ -275,7 +259,7 @@
   let ty = null;
   addEventListener('touchstart', e => { ty = e.target.id === 'gl' ? null : e.touches[0].clientY; }, { passive: true });
   addEventListener('touchend', e => {
-    if (ty == null || exploring) return;
+    if (ty == null) return;
     const dy = ty - e.changedTouches[0].clientY; ty = null;
     if (Math.abs(dy) > 60 && !canScroll(e.target.closest && e.target.closest('.scene'), dy)) dy > 0 ? next() : prev();
   }, { passive: true });
@@ -294,97 +278,8 @@
   $('#presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; weights = PRESETS[b.dataset.p].slice(); drawScore(); });
   $('#weights').addEventListener('input', e => { const k = +e.target.id.slice(1); if (!isNaN(k)) { weights[k] = +e.target.value; drawScore(); } });
 
-  let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (exploring) Globe.view(exView()); else if (cur >= 0) go(cur, true); }, 150); });
+  let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (cur >= 0) go(cur, true); }, 150); });
 
-
-  // ---------- mode exploration : planète plein écran + filtres
-  const R = Math.PI / 180;
-  const feats = topojson.feature(window.WORLD, window.WORLD.objects.countries).features;
-  const ringArea = ring => { let a = 0; for (let k = 0; k < ring.length - 1; k++) { const [l1, p1] = ring[k], [l2, p2] = ring[k + 1]; a += (l2 - l1) * R * (2 + Math.sin(p1 * R) + Math.sin(p2 * R)); } return Math.abs(a) * 6371 * 6371 / 2; };
-  const area = feats.map(f => { const g = f.geometry; if (!g) return 0; return (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).reduce((s, poly) => s + ringArea(poly[0]) - poly.slice(1).reduce((h, r) => h + ringArea(r), 0), 0); });
-  const dens = DC.countries.map((c, i) => c.n >= 5 && area[i] > 0 ? c.n / area[i] * 1e5 : 0); // au moins 5 sites, sinon une île minuscule écrase l'échelle
-  const cen = DC.countries.map(() => [0, 0, 0]);
-  for (let i = 0; i < total; i++) { const c = cen[DC.c[i]]; if (!c) continue; const la = DC.lat[i] * R, lo = DC.lon[i] * R; c[0] += Math.cos(la) * Math.cos(lo); c[1] += Math.cos(la) * Math.sin(lo); c[2] += Math.sin(la); }
-  const centroid = i => { const [x, y, z] = cen[i]; return { lon: Math.atan2(y, x) / R, lat: Math.atan2(z, Math.hypot(x, y)) / R }; };
-
-  // intensité carbone de l'électricité, ordre de grandeur (g CO2e/kWh, cycle de vie, Ember 2023-2024)
-  const CI = { NO: 30, SE: 40, IS: 30, FR: 45, CH: 45, FI: 70, AT: 110, DK: 140, BE: 150, ES: 140, PT: 130, GB: 210, IE: 280, NL: 260, DE: 360, IT: 300, GR: 330, PL: 650, CZ: 430, SK: 110, HU: 200, RO: 240, BG: 380, HR: 210, SI: 230, RS: 600, EE: 400, LV: 130, LT: 170, UA: 250, RU: 440, TR: 440, BY: 430,
-    US: 370, CA: 170, MX: 420, BR: 100, AR: 340, CL: 280, CO: 170, PE: 250, UY: 120, PY: 25, CR: 40, EC: 180, VE: 200, PA: 200,
-    CN: 560, IN: 710, JP: 480, KR: 430, TW: 560, HK: 620, SG: 470, MY: 600, TH: 500, VN: 470, ID: 680, PH: 600, PK: 390, BD: 570, KZ: 800, LK: 480,
-    AU: 520, NZ: 110, ZA: 700, EG: 560, MA: 620, NG: 520, KE: 80, ET: 25, GH: 480, DZ: 500, TN: 480, SA: 560, AE: 480, IL: 550, IR: 640, QA: 480, KW: 580, OM: 540 };
-  const BINS = [[100, '< 100 g', impact(0)], [300, '100 à 300 g', impact(.4)], [500, '300 à 500 g', impact(.72)], [1e9, '> 500 g', impact(1)]];
-  const ciCol = ci => { const v = CI[DC.countries[ci]?.iso2]; return v == null ? null : BINS.find(b => v < b[0])[2]; };
-
-  const ex = { zones: 'none', source: 'all', color: '#ff7a52', size: 1, country: '', labels: false, spin: false };
-  let exploring = false;
-  const exView = () => narrow() ? { x: 0, y: 0.2 } : { x: 0.1, y: 0 };
-
-  const opts = DC.countries.map((c, i) => ({ c, i })).filter(o => o.c.n >= 3).map(o => ({ ...o, nom: countryName(o.c) })).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
-  $('#fCountry').insertAdjacentHTML('beforeend', opts.map(o => `<option value="${o.i}">${esc(o.nom)} (${nf(o.c.n)})</option>`).join(''));
-
-  function legend() {
-    const L = $('#fLegend');
-    if (ex.zones === 'count') L.innerHTML = `<div class="bar" style="background:linear-gradient(90deg,${mix(LAND, HOT, .08)},${mix(LAND, HOT, .65)})"></div><div class="ends"><span>1 site</span><span>${nf(maxN)} sites</span></div>`;
-    else if (ex.zones === 'density') {
-      const top = dens.map((d, i) => ({ d, i })).sort((a, b) => b.d - a.d).slice(0, 3).map(o => countryName(DC.countries[o.i])).join(', ');
-      L.innerHTML = `<div class="bar" style="background:linear-gradient(90deg,${mix(LAND, '#b48cff', .1)},${mix(LAND, '#b48cff', .85)})"></div><div class="ends"><span>faible</span><span>forte</span></div><div>Les plus denses : ${esc(top)}</div>`;
-    }
-    else if (ex.zones === 'carbon') L.innerHTML = `<div class="bins">${BINS.map(b => `<span><i style="--c:${b[2]}"></i>${b[1]}</span>`).join('')}</div><div style="margin-top:4px;color:var(--mute)">g CO₂e par kWh, ordre de grandeur (Ember 2023-2024). Gris : pas de donnée.</div>`;
-    else if (ex.zones === 'seven') L.innerHTML = `<div class="bins"><span><i style="--c:${tint(COOL, .7)}"></i>Pays comparés dans l’exposé</span></div>`;
-    else L.innerHTML = '';
-  }
-
-  function applyExplore() {
-    const seven = new Set(PAYS.map(p => p.ci));
-    const Lc = Math.log(1 + maxN), dmax = Math.log(1 + Math.max(...dens));
-    const fills = {
-      none: null,
-      count: i => DC.countries[i].n ? mix(LAND, HOT, 0.05 + 0.6 * (Math.log(1 + DC.countries[i].n) / Lc) ** 2.2) : null,
-      density: i => dens[i] ? mix(LAND, '#b48cff', 0.08 + 0.8 * Math.log(1 + dens[i]) / dmax) : null,
-      carbon: i => { const c = ciCol(i); return c ? tint(c, .62) : '#232a34'; },
-      seven: i => seven.has(i) ? tint(COOL, .55) : null
-    };
-    Globe.paint(fills[ex.zones]);
-    legend();
-    const src = ex.source === 'all' ? null : ex.source === 'none' ? () => false : (i => DC.s[i] === +ex.source);
-    const cty = ex.country !== '' ? (i => DC.c[i] === +ex.country) : null;
-    Globe.highlight(src || cty ? (i => (!src || src(i)) && (!cty || cty(i))) : null, cty ? 0.1 : 0);
-    Globe.setPointColor(ex.color === 'source' ? (i => DC.s[i] ? '#6fd0ff' : '#ff7a52') : ex.color === 'carbon' ? (i => ciCol(DC.c[i]) || '#8a93a3') : ex.color);
-    Globe.pointSize(ex.size);
-    Globe.autoRotate(ex.spin);
-    Globe.setLabels(ex.labels ? ranked.slice(0, 10).map(c => ({ ...centroid(c.i), text: countryName(c), sub: nf(c.n) + ' sites', color: '#ffffff' })) : []);
-    $$('#fColor button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === ex.color));
-  }
-
-  function setExplore(on) {
-    exploring = on;
-    document.body.classList.toggle('explore', on);
-    $('#exBtn').setAttribute('aria-pressed', on);
-    if (on) {
-      if (Globe.mode() === 'space') Globe.view({ lon: 10, lat: 30, zoom: 1.15 });
-      Globe.setMode('earth');
-      Globe.view({ ...exView(), zoom: 1.15 });
-      applyExplore();
-    } else {
-      Globe.setPointColor('#ff7a52'); Globe.pointSize(1);
-      go(cur, true);
-    }
-  }
-
-  $('#exBtn').onclick = () => setExplore(!exploring);
-  $('#exClose').onclick = () => setExplore(false);
-  $('#fZones').onchange = e => { ex.zones = e.target.value; applyExplore(); };
-  $('#fSource').onchange = e => { ex.source = e.target.value; applyExplore(); };
-  $('#fColor').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ex.color = b.dataset.c; applyExplore(); } });
-  $('#fSize').oninput = e => { ex.size = +e.target.value; Globe.pointSize(ex.size); };
-  $('#fLabels').onchange = e => { ex.labels = e.target.checked; applyExplore(); };
-  $('#fSpin').onchange = e => { ex.spin = e.target.checked; Globe.autoRotate(ex.spin); };
-  $('#fCountry').onchange = e => {
-    ex.country = e.target.value; applyExplore();
-    if (ex.country === '') { Globe.view({ ...exView(), zoom: 1.15 }); return; }
-    const i = +ex.country, c = centroid(i);
-    Globe.view({ ...exView(), ...c, zoom: Math.max(1.4, Math.min(9, 0.9 * Math.sqrt(17e6 / (area[i] || 1e6)))) });
-  };
 
   // ---------- démarrage
   Globe.init($('#gl'), $('#labels'), $('#tip'), window.WORLD, DC);

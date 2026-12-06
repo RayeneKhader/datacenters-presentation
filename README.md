@@ -7,7 +7,6 @@ Présentation interactive (Green IT, 10 min) : un globe 3D avec 8 668 data cente
 ## Commandes
 - Molette, flèches ou télécommande : scène suivante / précédente
 - Glisser : tourner la Terre · **M** : globe ⇄ carte plate · **+ / −** : zoom · **F** : plein écran
-- **E** ou bouton « Explorer » : planète en plein écran avec filtres · **Échap** : retour à la présentation
 
 ## Sources et licences
 - Data centers : [PeeringDB](https://www.peeringdb.com) et © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), fusionnés et dédoublonnés.

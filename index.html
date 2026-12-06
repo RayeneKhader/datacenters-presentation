@@ -19,7 +19,7 @@
   <h1>Où construire un data center&nbsp;?</h1>
   <p class="lede" style="margin-top:.8em">Chaque lumière sur ce globe est un data center&nbsp;: <b data-k="total">8 668</b> sites recensés dans le monde. Ils ne sont pas répartis au hasard, et pas forcément aux meilleurs endroits.</p>
   <p class="lede sm" style="color:var(--mute)">Analyse multicritère&nbsp;: carbone, eau, sol, coût, stratégie.</p>
-  <p class="hint">Molette ou <kbd>→</kbd> pour avancer &nbsp;·&nbsp; glisser pour tourner la Terre &nbsp;·&nbsp; <kbd>M</kbd> carte plate &nbsp;·&nbsp; <kbd>E</kbd> planète en plein écran</p>
+  <p class="hint">Molette ou <kbd>→</kbd> pour avancer &nbsp;·&nbsp; glisser pour tourner la Terre &nbsp;·&nbsp; <kbd>M</kbd> carte plate</p>
 </section>
 
 <!-- 2 · Concentration -->
@@ -165,40 +165,6 @@
   </details>
 </section>
 
-<aside class="explore" id="explore" aria-label="Filtres de la planète">
-  <div class="exhead"><h3>Explorer la planète</h3><button id="exClose">Revenir <kbd>Échap</kbd></button></div>
-  <label class="fl" for="fZones">Colorier les pays</label>
-  <select id="fZones">
-    <option value="none">Aucune couleur</option>
-    <option value="count">Nombre de data centers</option>
-    <option value="density">Densité (sites par 100 000 km²)</option>
-    <option value="carbon">Carbone de l’électricité</option>
-    <option value="seven">Les 7 pays de l’étude</option>
-  </select>
-  <div class="lg" id="fLegend"></div>
-  <label class="fl" for="fSource">Points affichés</label>
-  <select id="fSource">
-    <option value="all">Tous les data centers</option>
-    <option value="0">PeeringDB seulement</option>
-    <option value="1">OpenStreetMap seulement</option>
-    <option value="none">Aucun point</option>
-  </select>
-  <span class="fl">Couleur des points</span>
-  <div class="chips" id="fColor" role="group" aria-label="Couleur des points">
-    <button data-c="#ff7a52" aria-pressed="true">Corail</button>
-    <button data-c="#6fd0ff" aria-pressed="false">Glacier</button>
-    <button data-c="#ffffff" aria-pressed="false">Blanc</button>
-    <button data-c="source" aria-pressed="false">Par source</button>
-    <button data-c="carbon" aria-pressed="false">Carbone du pays</button>
-  </div>
-  <label class="fl" for="fSize">Taille des points</label>
-  <input type="range" id="fSize" min="0.4" max="3" step="0.1" value="1" style="--c:var(--ink)">
-  <label class="fl" for="fCountry">Aller à un pays</label>
-  <select id="fCountry"><option value="">Monde entier</option></select>
-  <label class="tg"><input type="checkbox" id="fLabels"> Étiquettes des 10 premiers pays</label>
-  <label class="tg"><input type="checkbox" id="fSpin"> Rotation automatique</label>
-  <p class="fine">Glisser pour tourner · molette pour zoomer · <kbd>M</kbd> carte plate · flèches pour se déplacer</p>
-</aside>
 <nav class="dots" id="dots" aria-label="Diapositives"></nav>
 <div class="ctl">
   <div class="seg" role="group" aria-label="Vue">
@@ -207,7 +173,6 @@
   </div>
   <button id="zIn" aria-label="Zoomer">+</button>
   <button id="zOut" aria-label="Dézoomer">−</button>
-  <button id="exBtn" class="exbtn" title="Planète en plein écran, avec filtres (E)">Explorer</button>
   <button id="fs" aria-label="Plein écran" title="Plein écran (F)">⛶</button>
 </div>
 
